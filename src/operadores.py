@@ -1,4 +1,3 @@
-# src/operadores.py
 from board import V, BLANCO, NEGRO
 
 class ControladorEEO:
@@ -9,7 +8,8 @@ class ControladorEEO:
         self.ganador = None 
 
     def procesar_clic(self, x, y):
-        if self.ganador or (x, y) not in self.tablero.posiciones_validas:
+        # Si es el turno de la IA (Negro), ignoramos los clics del usuario
+        if self.ganador or (x, y) not in self.tablero.posiciones_validas or self.tablero.Tur == NEGRO:
             return False
 
         jugador_actual = self.tablero.Tur
@@ -21,6 +21,32 @@ class ControladorEEO:
             return self.operador_colocar(x, y, jugador_actual)
         else:
             return self.operador_mover(x, y, jugador_actual)
+
+    def jugar_cpu(self, agente_ia):
+        """ Delega el turno a la Inteligencia Artificial inyectada """
+        if self.ganador or self.tablero.Tur == BLANCO:
+            return False
+
+        cpu_color = self.tablero.Tur
+        opp_color = BLANCO
+
+        if self.fase_quitar:
+            pos = agente_ia.mejor_opcion_quitar(cpu_color, opp_color)
+            if pos:
+                self.operador_quitar(pos[0], pos[1], cpu_color)
+            return True
+
+        if self.tablero.jugadores[cpu_color]['CD'] > 0:
+            pos = agente_ia.mejor_opcion_colocar(cpu_color, opp_color)
+            if pos:
+                self.operador_colocar(pos[0], pos[1], cpu_color)
+            return True
+        else:
+            origen, destino = agente_ia.mejor_opcion_mover(cpu_color, opp_color)
+            if origen and destino:
+                self.canica_seleccionada = origen
+                self.operador_mover(destino[0], destino[1], cpu_color)
+            return True
 
     def operador_colocar(self, x, y, jugador_actual):
         if self.tablero.estado_tablero[(x, y)] == V:
