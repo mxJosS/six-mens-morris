@@ -1,48 +1,39 @@
-# src/board.py
-
 V = 'V'
 BLANCO = 'Blanco'
 NEGRO = 'Negro'
+I = 'Ø' 
 
 class TableroEEO:
     def __init__(self):
-        self.Tur = BLANCO
+        # variable Turn
+        self.Turn = BLANCO 
+        
+        # variable CD
+        # variable CJ
         self.jugadores = {
-            BLANCO: {'CD': 6, 'CJ': BLANCO},
+            BLANCO: {'CD': 6, 'CJ': BLANCO}, 
             NEGRO:  {'CD': 6, 'CJ': NEGRO}
         }
         
-        self.posiciones_validas = [
-            (1, 1), (3, 1), (5, 1),
-            (2, 2), (3, 2), (4, 2),
-            (1, 3), (2, 3), (4, 3), (5, 3),
-            (2, 4), (3, 4), (4, 4),
-            (1, 5), (3, 5), (5, 5)
-        ]
+        # variable O
+        self.O = {}
+        for X in range(1, 6): # variable X
+            for Y in range(1, 6): # variable Y
+                self.O[(X, Y)] = I 
+                
+        self.posiciones_validas = self._PosValida_Static()
         
-        # Grafo de conexiones
-        self.adyacencias = {
-            (1, 1): [(3, 1), (1, 3)], (3, 1): [(1, 1), (5, 1), (3, 2)], (5, 1): [(3, 1), (5, 3)],
-            (2, 2): [(3, 2), (2, 3)], (3, 2): [(2, 2), (4, 2), (3, 1)], (4, 2): [(3, 2), (4, 3)],
-            (1, 3): [(1, 1), (1, 5), (2, 3)], (2, 3): [(1, 3), (2, 2), (2, 4)],
-            (4, 3): [(5, 3), (4, 2), (4, 4)], (5, 3): [(4, 3), (5, 1), (5, 5)],
-            (2, 4): [(3, 4), (2, 3)], (3, 4): [(2, 4), (4, 4), (3, 5)], (4, 4): [(3, 4), (4, 3)],
-            (1, 5): [(3, 5), (1, 3)], (3, 5): [(1, 5), (5, 5), (3, 4)], (5, 5): [(3, 5), (5, 3)]
-        }
-        
-        # Líneas de 3
-        self.molinos_posibles = [
-            [(1, 1), (3, 1), (5, 1)], [(1, 5), (3, 5), (5, 5)], 
-            [(1, 1), (1, 3), (1, 5)], [(5, 1), (5, 3), (5, 5)], 
-            [(2, 2), (3, 2), (4, 2)], [(2, 4), (3, 4), (4, 4)], 
-            [(2, 2), (2, 3), (2, 4)], [(4, 2), (4, 3), (4, 4)]  
-        ]
-        
-        self.estado_tablero = {pos: V for pos in self.posiciones_validas}
+        for pos in self.posiciones_validas:
+            self.O[pos] = V 
 
-    def es_parte_de_molino(self, pos, color):
-        for molino in self.molinos_posibles:
-            if pos in molino:
-                if all(self.estado_tablero[p] == color for p in molino):
-                    return True
-        return False
+    def _PosValida_Static(self):
+        posiciones = []
+        for X in range(1, 6): # variable X
+            for Y in range(1, 6): # variable Y
+                if X == 3 and Y == 3:
+                    continue 
+                anillo_ext = (abs(X - 3) == 2 and (abs(Y - 3) == 2 or Y == 3)) or (abs(Y - 3) == 2 and X == 3)
+                anillo_int = (abs(X - 3) == 1 and (abs(Y - 3) == 1 or Y == 3)) or (abs(Y - 3) == 1 and X == 3)
+                if anillo_ext or anillo_int:
+                    posiciones.append((X, Y))
+        return posiciones
