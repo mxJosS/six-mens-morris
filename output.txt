@@ -1,0 +1,336 @@
+Tecnológico Nacional de México 
+Instituto Tecnológico de Mérida 
+Inteligencia Artificial
+8SC
+Docente:
+Larissa Jeanette Peniche Ruiz
+Alumnos:
+Hermione Sharis Pech Poot
+Susan Jackeline Chin Tec
+Luis Fernando López Kú
+Jose Angel Espinosa García 
+Equipo: 1
+Actividad: 
+3.1 Análisis EEO 2 Operadores y Reglas
+Fecha de entrega:
+11/05/2026
+Tabla 1. Entidades y Estados del Juego Six Mens Morris 
+Objetos 
+Atributos 
+Variable 
+Estados 
+Juego
+Turno 
+Turn
+{V, Blanco, Negro}
+Posición
+X
+{1…5}
+Tablero
+Y
+{1…5}
+Ocupación 
+O
+{V, Blanco, Negro} 
+Jugador 
+Canicas disponibles
+CD
+{0…6}
+Color 
+CJ
+{Blanco, Negro}
+Fórmula: Six [Tur, (X, Y, O)25), JB (CD, CJ), JN (CD, CJ)]
+TABLA 2. OPERADORES 
+Condiciones de aplicabilidad
+Operador
+Nuevo Estado 
+1.- Si es turno de algún Jugador 
+Turn = {Blanco, Negro}
+ 2.- La posición debe estar vacía 
+  (O, X, Y) = V 
+3.- Las canicas disponibles para colocar debe de ser al menos 1
+CD > 0
+4.- La posición es valida 
+PosValida(X,Y) =
+(|X-3| = 2 ∧ (|Y-3| = 2 ∨ Y = 3)) ∨
+(|Y-3| = 2 ∧ X = 3) ∨
+(|X-3| = 1 ∧ |Y-3| = 1)
+PARTE INTELIGENTE 
+5.- Adicionalmente, de todas estas opciones válidas, el agente inteligente selecciona la coordenada óptima (X, Y) mediante la función Mejor_Opcion, la cual evalúa y prioriza: 
+Posiciones que completen un molino propio. FORMAR MOLINO
+Molino(X,Y) =PosValida(X,Y) ∧O(X,Y) = V ∧(LineaHorizontal(X,Y) ∨LineaVertical(X,Y))
+Posiciones que bloqueen un molino inminente del oponente. BLOQUEAR MOLINO
+BloqueaMolino(X,Y) =
+PosValida(X,Y) ∧
+O(X,Y) = V ∧
+(
+    LineaHorizontal(X,Y) ∨
+    LineaVertical(X,Y)
+)
+Posiciones con mayor cantidad de intersecciones libres (mayor movilidad).
+Movilidad(X,Y) =
+MovimientoVertical(X,Y) +
+MovimientoHorizontal(X,Y)
+Elegir casilla para colocar 
+Mejor_Opcion (X,Y) =  
+ElegirCasilla =
+{ 
+(X,Y) |
+Turn ∈ {Blanco, Negro} ∧
+O(X,Y) = V ∧
+PosValida(X,Y) ∧
+CD > 0
+}
+Colocar canica en el tablero 
+Si Turn = Negro 
+Entonces:
+ X, Y, O= [Xt1, Yt1, Negro]
+Cambia Tablero 
+(1,5,V), (2,5,V),             (3,5,V), (4,5,V), (5,5,V)
+(1,4,V), (2,4,Negro), (3,4,V), (4,4,V), (5,4,V)
+(1,3,V), (2,3,V),             (3,3,V), (4,3,V), (5,3,V)
+(1,2,V), (2,2,V),             (3,2,V), (4,2,V), (5,2,V)
+(1,1,V), (2,1,V),             (3,1,V), (4,1,V), (5,1,V)
+Casilla para Verificar Molino 
+[Xt1, Yt1, O]
+Cambia el Turno para el siguiente jugador 
+Turn = Blanco
+Cambio las canicas disponibles del jugador
+CD = (CD-1, Negro)
+Si Turn = Blanco 
+Entonces:
+ X, Y, O= [Xt1, Yt1, Blanco]
+Cambia Tablero 
+(1,5,V), (2,5,V),             (3,5,V), (4,5,V), (5,5,V)
+(1,4,V), (2,4,V),             (3,4,V), (4,4,V), (5,4,V)
+(1,3,V), (2,3,Blanco), (3,3,V), (4,3,V), (5,3,V)
+(1,2,V), (2,2,V),             (3,2,V), (4,2,V), (5,2,V)
+(1,1,V), (2,1,V),             (3,1,V), (4,1,V), (5,1,V)
+Casilla para Verificar Molino 
+[Xt1, Yt1, O]
+Cambia el Turno para el siguiente jugador 
+Turn = Negro
+Cambio las canicas disponibles del jugador
+CD = (CD-1, Blanco)
+Verificamos si se formó un molino en alguna posición
+MolinoVerificado ⇐ ∃ (X,Y) : Molino(X,Y)
+Una canica en turno puede moverse verticalmente si:
+La posición inicial contiene una canica del jugador:
+Si Turn = Blanco && O = Blanco Si Turn = Negro && O = Negro 
+Se define a dónde se puede mover verticalmente.
+AdyacenteVertical(X,Y) =
+(
+(Y ∈ {1,3,5} ∧ PosValida(X, Y ± 2)) ∨(Y ∈ {2,4} ∧ PosValida(X, Y ± 1))
+)
+La función inteligente Mejor_Opcion(X,Y)selecciona la coordenada que maximiza:
+Mejor_Opcion(X,Y) =
+Max [
+Molino(X,Y) +
+BloqueaMolino(X,Y) +
+Movilidad(X,Y)
+]
+Elegir canica para mover verticalmente
+CanicaSeleccionada = (X,Y)
+MovimientoVertical(X,Y) =
+Turn ∧ existe CanicaSeleccionada ∧
+O(X,Y) = Turn ∧ (
+ Y ∈ {1,3,5} ∧ O(X, Y ±2) = V ∧ PosValida(X, Y ± 2))  || (Y ∈ {2,4} ∧ O(X, Y ± 1) = V ∧ PosValida(X, Y ± 1)
+)
+Mover canica verticalmente 
+La posición original de la canica queda vacía:
+O (X,Y) = V
+Todas las demás posiciones quedan iguales
+La canica se mueve a su nueva posición (arriba o abajo): La nueva casilla ahora tiene la canica del jugador en turno.
+O(X, Y ± Ydestino) = Turn
+Cambia el turno del jugador
+Si Turn = Blanco Entonces Turn = Negro
+Ya no hay ninguna canica “seleccionada”
+Se limpia la selección porque el movimiento ya terminó.
+CanicaSeleccionada = null
+Verificamos si se formó un molino en alguna posición
+MolinoVerificado ⇐ ∃ (X,Y) : Molino(X,Y)
+  Una canica en turno puede moverse horizontalmente si:
+La posición inicial contiene una canica del jugador:
+Si Turn = Blanco && O = Blanco Si Turn = Negro && O = Negro
+Se define a dónde se puede mover horizontalmente.
+AdyacenteHorizontal(X,Y) =
+(
+(Y ∈ {1,3,5} ∧ PosValida(X ± 2, Y)) ∨(Y ∈ {2,4} ∧ PosValida(X ± 1, Y))
+)
+La función inteligente Mejor_Opcion(X,Y)selecciona la coordenada que maximiza:
+Mejor_Opcion(X,Y) =
+Max [
+Molino(X,Y) +
+BloqueaMolino(X,Y) +
+Movilidad(X,Y)
+]
+Elegir canica para mover horizontalmente.
+CanicaSeleccionada = (X,Y)
+MovimientoVertical(X,Y) =
+Turn ∧ existe CanicaSeleccionada ∧
+O(X,Y) = Turn ∧ (
+ Y ∈ {1,3,5} ∧ O(X ±2, Y) = V ∧ PosValida(X ±2, Y))  || (Y ∈ {2,4} ∧ O(X, Y ± 1) = V ∧ PosValida(X ±1,Y)
+)
+Mover canica horizontalmente 
+La posición original de la canica queda vacía:
+O (X,Y) = V
+Todas las demás posiciones quedan iguales
+La canica se mueve a su nueva posición (arriba o abajo): La nueva casilla ahora tiene la canica del jugador en turno.
+O(Xdestino, Y) = Turn
+Cambia el turno del jugador
+Si Turn = Blanco Entonces Turn = Negro
+Ya no hay ninguna canica “seleccionada”
+Se limpia la selección porque el movimiento ya terminó.
+CanicaSeleccionada = null
+Verificamos si se formó un molino en alguna posición
+MolinoVerificado ⇐ ∃ (X,Y) : Molino(X,Y)
+Molino(X,Y) = PosValida(X,Y) ∧O(X,Y) = Turn ∧(LineaHorizontal(X,Y) ∨LineaVertical(X,Y))
+Existe un molino en (X,Y) si:1. La posición es válida
+PosValida(X,Y)
+2. La casilla pertenece al jugador en turno
+O(X,Y) = Turn
+3. Existe una línea de 3 (horizontal o vertical)
+LineaHorizontal(X,Y) ∨ LineaVertical(X,Y)
+4.- Condiciones para la función LineaHorizontal(X,Y).
+4.1. La condición donde estoy evaluando SI existe en el tablero.
+PosValida(X,Y)
+4.2 En esa posición hay una canica del jugador en turno.
+O(X,Y) = Turn
+4.3 Existen posiciones a la izquierda y derecha dentro del tablero y del mismo jugador.
+(
+X ∈ {1,3,5} ∧PosValida(X ± 2, Y)  ∧O(X ± 2, Y) = Turn 
+X ∈ {2,4} ∧PosValida(X ± 1, Y) ∧O(X ±1, Y) = Turn
+)
+5.- Condiciones para la función LineaVertical(X,Y).
+5.1. La condición donde estoy evaluando SI existe en el tablero.
+PosValida(X,Y)
+5.2 En esa posición hay una canica del jugador en turno.
+O(X,Y) = Turn
+5.3 Existen posiciones a la izquierda y derecha dentro del tablero y del mismo jugador.
+(
+Y ∈ {1,3,5} ∧PosValida(X, Y ± 2)  ∧O(X, Y ± 2) = Turn 
+Y ∈ {2,4} ∧PosValida(X, Y ± 1) ∧O(X, Y ±1) = Turn
+)
+ Evaluar / Verificar Molino 
+PuedeEliminar = true   (si hay molino)
+PuedeEliminar = false  (si no hay molino)
+Si Molino(X,Y)PuedeEliminar = trueSi noPuedeEliminar = false
+SeleccionarQuitar (X,Y) = 
+1.- Molino verificado
+ 
+2.- Canica a elegir debe de estar ocupado por el jugador rival 
+O(X,Y) ≠ Turn
+3. La posición no está vacía.
+O(X,Y) ≠ V
+3.- Evitar canicas que ya están en molinos.
+Si Turn = Negro
+(X,Y,O) = Blanco ∧ ¬Molino(X,Y)
+PARTE INTELIGENTE 
+1.- Priorizar canicas importantes 
+1.1 Canicas que están a punto de formar molino (tienen 2 en línea)
+AmenazaMolino(X,Y) =O(X,Y) ≠ Turn ∧(((X ∈ {1,3,5} ∧ O(X+2,Y) ≠ Turn ∧ O(X+2,Y) ≠ V ∧ O(X-2,Y) = V ) || (X ∈ {2,4} ∧ O(X+1,Y) ≠ Turn ∧ O(X+1,Y) ≠ V ∧ O(X-1,Y) = V )||((Y ∈ {1,3,5} ∧ O(X,Y+2) ≠ Turn ∧ O(X,Y+2) ≠ V ∧ O(X,Y-2) = V ) || (Y ∈ {2,4} ∧ O(X,Y+1) ≠ Turn ∧ O(X,Y+1) ≠ V ∧ O(X,Y-1) = V )))
+1.2 Canicas que bloquean tus movimientos 
+Bloquea(X,Y) =
+O(X,Y) ≠ Turn ∧
+O(X,Y) ≠ V ∧
+(
+   AdyacenteHorizontal(X,Y) +            AdyacenteVertical(X,Y)
+)
+1.3 Canicas que tienen muchas opciones de moverse
+Presion(X,Y) =
+O(X,Y) ≠ Turn ∧
+O(X,Y) ≠ V ∧
+(
+   (X ∈ {1,3,5} ∧ O(X ± 2, Y) = Turn) ||
+   (X ∈ {2,4} ∧ O(X ± 1, Y) = Turn) ||
+   (Y ∈ {1,3,5} ∧ O(X, Y ± 2) = Turn) ||
+   (Y ∈ {2,4} ∧ O(X, Y ± 1) = Turn)
+)
+Seleccionar canica a quitar a beneficio del jugador  
+CanicaSeleccionada (X, Y)
+Llamar a quitar 
+QuitarCanica(X,Y) =
+MolinoVerificado ∧
+O(X,Y) ≠ Turn ∧
+O(X,Y) ≠ V ∧
+(
+   ¬Molino(X,Y)
+   ∨
+   (todas las canicas del oponente están en molino)
+)
+Quitar canica seleccionada.
+Cambia el turno para el siguiente jugador
+Si Turn = Blanco 
+Entonces: 
+Turn = Negro
+Si Turn = Negro
+Entonces: 
+Turn = Blanco
+Cambia Tablero: (O, X, Y) = V 
+Cambia Cantidad disponible de canicas del jugador:
+CD = (CD + 1)Luego de quitar una canica ya no se puede volver a quitar otra 
+O(X,Y) = V
+MolinoVerificado = falso
+1.- Turno de algún jugador
+Turn = {Blanco, Negro}
+2.- La posición está vacía
+O(X,Y) = V
+3.- La posición es válida
+PosValida(X,Y)
+4.- Hay canicas disponibles para colocar
+CD > 0
+5.- La posición (X,Y) bloquea un molino del oponente. 
+PARTE INTELIGENTE Bloqueo(X,Y) =
+O(X,Y) = V ∧
+PosValida(X,Y) ∧
+(
+    BloqueoHorizontal ∨
+    BloqueoVertical
+)
+DONDE:
+BloqueoHorizontal(X,Y) =
+(
+   (X ∈ {1,3,5} ∧ O(X ± 2, Y) ≠ Turn ∧ O(X ± 2, Y) ≠ V) || (X ∈ {2,4}   ∧ O(X ± 1, Y) ≠ Turn ∧ O(X ± 1, Y) ≠ V)
+)
+BloqueoVertical(X,Y) =((Y ∈ {1,3,5} ∧ O(X, Y ± 2) ≠ Turn ∧ O(X, Y ± 2) ≠ V) || (Y ∈ {2,4} ∧ O(X, Y ± 1) ≠ Turn ∧ O(X, Y ± 1) ≠ V)) 
+Bloquear posición (Colocando)
+Cambio el tablero La casilla (X,Y) ahora tiene una canica
+Esa canica es del jugador en turno.
+ O(X,Y) = Turn
+Cambia las canicas disponibles del jugador 
+CD = CD – 1
+Cambia el turno del jugador.
+Si Turn = Blanco 
+EntoncesTurn = Negro
+1.- Turno de algún jugador
+Turn = {Blanco, Negro}
+2.- Seleccionaste una canica propia
+O(X,Y) = Turn
+4.- La posición destino bloquea un molino.
+PARTE INTELIGENTE 
+BloqueoMovimiento(X,Y) =
+Turn ∧
+O(X,Y) = Turn ∧
+(
+   (Y ∈ {1,3,5} ∧ O(X, Y ± 2) = V ∧ BloqueoVertical(X, Y ± 2)) || (Y ∈ {2,4} ∧ O(X, Y ± 1) = V ∧ BloqueoVertical(X, Y ± 1)) ||
+   (X ∈ {1,3,5} ∧ O(X ± 2, Y) = V BloqueoHorizontal(X ± 2, Y)) ||
+   ( X ∈ {2,4} ∧ O(X ± 1, Y) = V ∧ BloqueoHorizontal(X ± 1, Y))
+)
+Bloquear posición (Movimiento)
+Cambio el tablero La casilla (X,Y) original queda vacía.
+Ya no hay nada ahí.
+ O(X,Y) = V
+Se coloca la nueva canica en la nueva posición.
+O(Xdestino,Ydestino) = Turn
+Cambia el turno del jugador.
+Si Turn = Blanco 
+EntoncesTurn = Negro
+Tiene menos de 3 canicas en el tablero.
+Conteo de (X,Y) donde O(X,Y) ≠ Turn ∧ O(X,Y) ≠ V  < 3
+No puede moverse (esta bloquedo)
+¬∃ (X,Y):O(X,Y) ≠ Turn ∧MovimientoValido(X,Y)
+Donde MovimientoValido se declara de la siguiente manera:
+MovimientoValido(X,Y) =O(X,Y) ≠ Turn ∧((Y ∈ {1,3,5} ∧ O(X, Y ± 2) = V)∨(Y ∈ {2,4} ∧ O(X, Y ± 1) = V)∨(X ∈ {1,3,5} ∧ O(X ± 2, Y) = V)∨(X ∈ {2,4} ∧ O(X ± 1, Y) = V))
+Declarar Victoria
+Ganador = Turn
+JuegoTerminado = Verdadero
